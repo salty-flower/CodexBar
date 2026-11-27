@@ -1,0 +1,114 @@
+# Fork-only: build an ad-hoc-signed CodexBar.app and run the macOS test suite without upstream secrets.
+# Lives only on the fork's CI branch; never part of an upstream pull request.
+name: Fork app build
+
+on:
+  push:
+    branches: [fork/ci-build]
+  workflow_dispatch:
+
+concurrency:
+  group: fork-app-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: package (${{ matrix.configuration }}, ad-hoc)
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [debug, release]
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+      # Ad-hoc signing: no Developer ID, no notarization, empty Sparkle feed, automatic update checks off.
+      CODEXBAR_SIGNING: adhoc
+      CODEXBAR_WIDGET_EXTENSION_TIMEOUT_SECONDS: "3600"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode 27
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+          echo "DEVELOPER_DIR=/Applications/Xcode_27.0.app/Contents/Developer" >> "$GITHUB_ENV"
+          [[ "$(/usr/bin/xcodebuild -version)" == Xcode\ 27* ]]
+          /usr/bin/xcodebuild -version
+          swift --version
+
+      - name: Package CodexBar.app
+        run: ./Scripts/package_app.sh "${{ matrix.configuration }}"
+
+      - name: Describe bundle
+        run: |
+          set -euo pipefail
+          codesign -dv --verbose=2 CodexBar.app 2>&1
+          codesign -d --entitlements - CodexBar.app 2>&1 || true
+          /usr/libexec/PlistBuddy -c Print CodexBar.app/Contents/Info.plist
+          find CodexBar.app/Contents -maxdepth 2 -print
+
+      - name: Zip app
+        run: |
+          set -euo pipefail
+          source version.env
+          ditto -c -k --keepParent CodexBar.app "CodexBar-${MARKETING_VERSION}-${{ matrix.configuration }}-adhoc-${GITHUB_SHA::9}.zip"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: CodexBar-${{ matrix.configuration }}-adhoc
+          path: CodexBar-*-${{ matrix.configuration }}-adhoc-*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload widget build log on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: widget-build-log-${{ matrix.configuration }}
+          path: .build/xcode-widget-extension-*/xcodebuild.log
+          if-no-files-found: ignore
+
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode 27
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+          echo "DEVELOPER_DIR=/Applications/Xcode_27.0.app/Contents/Developer" >> "$GITHUB_ENV"
+          [[ "$(/usr/bin/xcodebuild -version)" == Xcode\ 27* ]]
+
+      - name: Focused apiKeyFile and config suites
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          source Scripts/test_environment.sh
+          swift test --filter 'ProviderAPIKeyFileTests|ProviderSettingsAPIKeyFileTests|CLIConfigCommandTests|CLIConfigClearCredentialCommandTests|ConfigValidationTests|ProviderEnvironmentResolverTests|ProviderConfigEnvironmentTests|ProviderConfigByteStabilityTests|SyncModelTests|CommandCodeProviderTests|OpenCodeGoProviderStrategyTests'
+
+      - name: Full test inventory
+        timeout-minutes: 75
+        run: |
+          touch "$RUNNER_TEMP/codexbar-tests-started"
+          CODEXBAR_TEST_GROUP_SIZE=8 \
+            CODEXBAR_TEST_SUITE_TIMEOUT=120 \
+            CODEXBAR_TEST_RETRY_NON_TIMEOUT_FAILURES=0 \
+            ./Scripts/test.sh --direct-workers 2
+
+      - name: Collect crash reports on failure
+        if: ${{ failure() }}
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/codexbar-tests-started" ]]; then
+            python3 Scripts/swift_test_diagnostics.py --since "$RUNNER_TEMP/codexbar-tests-started"
+          fi
