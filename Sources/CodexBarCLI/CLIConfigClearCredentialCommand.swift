@@ -57,10 +57,11 @@ extension CodexBarCLI {
     }
 
     /// Clears both credentials unless a flag narrows the command to one of them.
+    /// `.apiKey` also selects the `apiKeyFile` path, its file-based form; `.apiKeyFile` only reports a cleared path.
     static func configCredentialFields(apiKey: Bool, cookie: Bool) -> [ConfigCredentialField] {
-        guard apiKey || cookie else { return ConfigCredentialField.allCases }
-        // The key file is the file-based form of the API key, so --api-key clears either.
-        return ConfigCredentialField.allCases.filter { $0 == .cookieHeader ? cookie : apiKey }
+        let selectable: [ConfigCredentialField] = [.apiKey, .cookieHeader]
+        guard apiKey || cookie else { return selectable }
+        return selectable.filter { $0 == .apiKey ? apiKey : cookie }
     }
 
     static func configClearingCredential(
@@ -80,7 +81,7 @@ extension CodexBarCLI {
             cleared.append(.apiKey)
         }
         // Only the path is removed; the key file itself belongs to the user's secrets tooling.
-        if fields.contains(.apiKeyFile), providerConfig.apiKeyFile != nil {
+        if fields.contains(.apiKey) || fields.contains(.apiKeyFile), providerConfig.apiKeyFile != nil {
             providerConfig.apiKeyFile = nil
             cleared.append(.apiKeyFile)
         }
