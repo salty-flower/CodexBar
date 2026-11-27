@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           source Scripts/test_environment.sh
-          swift test --filter 'ProviderAPIKeyFileTests|ProviderSettingsAPIKeyFileTests|CLIConfigCommandTests|CLIConfigClearCredentialCommandTests|ConfigValidationTests|ProviderEnvironmentResolverTests|ProviderConfigEnvironmentTests|ProviderConfigByteStabilityTests|SyncModelTests|CommandCodeProviderTests|OpenCodeGoProviderStrategyTests'
+          swift test --filter 'ProviderAPIKeyFileTests|ProviderSettingsAPIKeyFileTests|CLIConfigCommandTests|CLIConfigClearCredentialCommandTests|ConfigValidationTests|ProviderEnvironmentResolverTests|ProviderConfigEnvironmentTests|ProviderConfigByteStabilityTests|SyncModelTests|CommandCodeProviderTests|OpenCodeGoProviderStrategyTests|CLIDiagnoseCommandTests|CLIProviderAuthenticationTests|CLIProviderSetupTests|ProviderCredentialCharacterizationTests|CloudSyncApplyTests'
 
       - name: Full test inventory
         timeout-minutes: 75
