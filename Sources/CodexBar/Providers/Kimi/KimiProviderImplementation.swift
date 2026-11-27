@@ -114,7 +114,7 @@ struct KimiProviderImplementation: ProviderImplementation {
                         title: "Open API docs",
                         url: context.settings.kimiRegion.webBaseURL.appendingPathComponent("code/docs/en/")),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "kimi-cookie",
                 title: "",

@@ -73,7 +73,7 @@ struct AmpProviderImplementation: ProviderImplementation {
                 isVisible: {
                     context.settings.ampUsageDataSource == .auto ||
                         context.settings.ampUsageDataSource == .api
-                }),
+                }).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "amp-cookie",
                 title: "",

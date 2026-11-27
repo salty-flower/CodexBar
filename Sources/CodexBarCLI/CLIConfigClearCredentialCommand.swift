@@ -4,6 +4,7 @@ import Foundation
 
 enum ConfigCredentialField: String, CaseIterable, Encodable {
     case apiKey
+    case apiKeyFile
     case cookieHeader
 }
 
@@ -58,7 +59,8 @@ extension CodexBarCLI {
     /// Clears both credentials unless a flag narrows the command to one of them.
     static func configCredentialFields(apiKey: Bool, cookie: Bool) -> [ConfigCredentialField] {
         guard apiKey || cookie else { return ConfigCredentialField.allCases }
-        return ConfigCredentialField.allCases.filter { $0 == .apiKey ? apiKey : cookie }
+        // The key file is the file-based form of the API key, so --api-key clears either.
+        return ConfigCredentialField.allCases.filter { $0 == .cookieHeader ? cookie : apiKey }
     }
 
     static func configClearingCredential(
@@ -77,6 +79,11 @@ extension CodexBarCLI {
             }
             cleared.append(.apiKey)
         }
+        // Only the path is removed; the key file itself belongs to the user's secrets tooling.
+        if fields.contains(.apiKeyFile), providerConfig.apiKeyFile != nil {
+            providerConfig.apiKeyFile = nil
+            cleared.append(.apiKeyFile)
+        }
         if fields.contains(.cookieHeader), providerConfig.cookieHeader != nil {
             providerConfig.cookieHeader = nil
             cleared.append(.cookieHeader)
@@ -87,7 +94,13 @@ extension CodexBarCLI {
     }
 
     private static func configCredentialDescription(_ fields: [ConfigCredentialField], joiner: String) -> String {
-        fields.map { $0 == .apiKey ? "API key" : "manual cookie" }.joined(separator: " \(joiner) ")
+        fields.map { field in
+            switch field {
+            case .apiKey: "API key"
+            case .apiKeyFile: "API key file path"
+            case .cookieHeader: "manual cookie"
+            }
+        }.joined(separator: " \(joiner) ")
     }
 }
 
@@ -98,7 +111,7 @@ struct ConfigClearCredentialOptions: CommanderParsable {
     @Option(name: .long("provider"), help: ProviderHelp.concreteOptionHelp)
     var provider: String?
 
-    @Flag(name: .long("api-key"), help: "Clear only the stored API key")
+    @Flag(name: .long("api-key"), help: "Clear only the stored API key or API key file path")
     var apiKey: Bool = false
 
     @Flag(name: .long("cookie"), help: "Clear only the stored manual cookie")

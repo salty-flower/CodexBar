@@ -165,6 +165,8 @@ struct ProviderSettingsFieldDescriptor: Identifiable {
     enum Kind {
         case plain
         case secure
+        /// Shows the binding's value as selectable text without an editor.
+        case readOnly
     }
 
     let id: String
@@ -176,6 +178,45 @@ struct ProviderSettingsFieldDescriptor: Identifiable {
     let binding: Binding<String>
     let actions: [ProviderSettingsActionDescriptor]
     let isVisible: (() -> Bool)?
+    /// Whether this field edits the provider config's `apiKey`, which a configured `apiKeyFile` replaces.
+    var editsProviderAPIKey = false
+}
+
+extension ProviderSettingsFieldDescriptor {
+    static let apiKeyFileSubtitle =
+        "Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it."
+
+    /// Marks the field that edits the provider config's `apiKey`.
+    func editingProviderAPIKey() -> Self {
+        var copy = self
+        copy.editsProviderAPIKey = true
+        return copy
+    }
+
+    /// When the key comes from `apiKeyFile`, the empty key editor is replaced by the configured path,
+    /// so the Settings pane neither invites pasting the key nor writes an inline key beside the file.
+    static func applyingAPIKeyFile(
+        _ fields: [Self],
+        provider: UsageProvider,
+        config: ProviderConfig?) -> [Self]
+    {
+        guard let path = config?.sanitizedAPIKeyFile,
+              ProviderDescriptorRegistry.descriptor(for: provider).credentials?.supportsAPIKeyFile == true
+        else { return fields }
+        return fields.map { field in
+            guard field.editsProviderAPIKey else { return field }
+            return ProviderSettingsFieldDescriptor(
+                id: field.id,
+                title: field.title,
+                subtitle: Self.apiKeyFileSubtitle,
+                kind: .readOnly,
+                placeholder: nil,
+                binding: .constant(path),
+                actions: field.actions,
+                isVisible: field.isVisible,
+                editsProviderAPIKey: true)
+        }
+    }
 }
 
 /// Shared opt-in directory list; provider implementations supply data, not custom views.

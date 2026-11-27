@@ -32,6 +32,9 @@ Leave Usage source on **Auto** or select **API key**, then paste a `user_...` ke
 in the [CodexBar config file](configuration.md#location)), or set `COMMAND_CODE_API_KEY`. `cmd login` stores the key in
 `~/.commandcode/auth.json`, which CodexBar does not read. This path works on Linux without a cookie.
 For the CLI, configure `apiKey` or set `COMMAND_CODE_API_KEY` and run `codexbar usage --provider commandcode --json`.
+To keep the key in a secrets-managed file instead, set `apiKeyFile` to its absolute path
+(`codexbar config set-api-key --provider commandcode --file /run/secrets/command-code-api-key`); see
+[API key files](configuration.md#api-key-files).
 Use `--source api` to require a key or `--source web` to use cookies explicitly.
 
 ### Cookies

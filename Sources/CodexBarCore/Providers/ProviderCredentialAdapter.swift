@@ -8,6 +8,8 @@ public struct ProviderCredentialEnvironmentProjection: Sendable {
 
     public let key: String
     public let precedence: Precedence
+    /// True for the provider-level API key, which can also come from `apiKeyFile`.
+    public let readsAPIKeyFile: Bool
     private let value: @Sendable (ProviderConfig) -> String?
     private let environmentHasValue: @Sendable ([String: String]) -> Bool
 
@@ -17,18 +19,55 @@ public struct ProviderCredentialEnvironmentProjection: Sendable {
         value: @escaping @Sendable (ProviderConfig) -> String?,
         environmentHasValue: @escaping @Sendable ([String: String]) -> Bool = { _ in false })
     {
+        self.init(
+            key: key,
+            precedence: precedence,
+            readsAPIKeyFile: false,
+            value: value,
+            environmentHasValue: environmentHasValue)
+    }
+
+    private init(
+        key: String,
+        precedence: Precedence,
+        readsAPIKeyFile: Bool,
+        value: @escaping @Sendable (ProviderConfig) -> String?,
+        environmentHasValue: @escaping @Sendable ([String: String]) -> Bool)
+    {
         self.key = key
         self.precedence = precedence
+        self.readsAPIKeyFile = readsAPIKeyFile
         self.value = value
         self.environmentHasValue = environmentHasValue
     }
 
     func apply(config: ProviderConfig, base: [String: String], environment: inout [String: String]) {
+        if self.readsAPIKeyFile, config.sanitizedAPIKeyFile != nil {
+            self.applyAPIKeyFile(config: config, base: base, environment: &environment)
+            return
+        }
         guard let value = self.value(config) else { return }
         if self.precedence == .environment, self.environmentHasValue(base) {
             return
         }
         environment[self.key] = value
+    }
+
+    /// `apiKeyFile` takes the place of `apiKey`: same precedence against the environment, but the file is read
+    /// now, on every projection. A failure replaces the key so no inherited value or other source hides it.
+    private func applyAPIKeyFile(config: ProviderConfig, base: [String: String], environment: inout [String: String]) {
+        if self.precedence == .environment, self.environmentHasValue(base) {
+            return
+        }
+        switch ProviderAPIKeyFile.resolve(config: config) {
+        case let .success(key):
+            environment[self.key] = key
+        case let .failure(failure):
+            environment.removeValue(forKey: self.key)
+            ProviderAPIKeyFile.record(failure, in: &environment)
+        case nil:
+            break
+        }
     }
 }
 
@@ -148,6 +187,12 @@ public struct ProviderCredentialAdapter: Sendable {
         self.manualTokenPersister = manualTokenPersister
     }
 
+    /// Whether `apiKeyFile` is honored: the provider projects its key through the shared API key projection.
+    /// Providers with a custom environment override read only the inline `apiKey`.
+    public var supportsAPIKeyFile: Bool {
+        self.environmentOverride == nil && self.environmentProjections.contains(where: \.readsAPIKeyFile)
+    }
+
     public func applyConfig(base: [String: String], config: ProviderConfig?) -> [String: String] {
         if let environmentOverride {
             return environmentOverride(base, config)
@@ -180,6 +225,9 @@ public struct ProviderCredentialAdapter: Sendable {
         var modes = account == nil ? [] : ["tokenAccount"]
         if config?.sanitizedAPIKey != nil || config?.sanitizedSecretKey != nil {
             modes.append("api")
+        }
+        if self.supportsAPIKeyFile, config?.sanitizedAPIKeyFile != nil {
+            modes.append("apiKeyFile")
         }
         for mode in self.authDetector(environment, settings) where !modes.contains(mode) {
             modes.append(mode)
@@ -227,6 +275,7 @@ extension ProviderCredentialEnvironmentProjection {
         Self(
             key: key,
             precedence: precedence,
+            readsAPIKeyFile: true,
             value: { $0.sanitizedAPIKey },
             environmentHasValue: environmentHasValue)
     }

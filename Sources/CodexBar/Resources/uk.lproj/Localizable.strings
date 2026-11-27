@@ -2575,6 +2575,7 @@
 "Local Codex details; excluded from combined totals." = "Локальні дані Codex; не враховуються в загальних підсумках.";
 
 "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY." = "Зберігається у файлі конфігурації CodexBar. Також можна задати COMMAND_CODE_API_KEY.";
+"Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it." = "Читається з цього файлу під час кожного оновлення. Щоб змінити його, відредагуйте apiKeyFile у файлі конфігурації CodexBar.";
 /* OpenAI organization rate limits and live usage */
 "%@ tokens · %@ requests" = "%@ токенів · %@ запитів";
 "15m" = "15 хв";

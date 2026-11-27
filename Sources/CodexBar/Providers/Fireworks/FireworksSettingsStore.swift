@@ -18,7 +18,7 @@ extension SettingsStore {
 
     var hasFireworksCredentials: Bool {
         guard let config = self.configSnapshot.providerConfig(for: .fireworks) else { return false }
-        return config.sanitizedAPIKey != nil
+        return config.hasConfiguredAPIKey
     }
 }
 

@@ -170,6 +170,11 @@ struct ProviderSettingsFieldRowView: View {
                 SecureField(text: self.field.binding, prompt: prompt) {
                     EmptyView()
                 }
+            case .readOnly:
+                Text(verbatim: self.field.binding.wrappedValue)
+                    .font(.body.monospaced())
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .labelsHidden()

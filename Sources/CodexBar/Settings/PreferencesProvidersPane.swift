@@ -401,7 +401,10 @@ struct ProvidersPane: View {
     private func extraSettingsFields(for provider: UsageProvider) -> [ProviderSettingsFieldDescriptor] {
         guard let impl = ProviderCatalog.implementation(for: provider) else { return [] }
         let context = self.makeSettingsContext(provider: provider)
-        return impl.settingsFields(context: context)
+        return ProviderSettingsFieldDescriptor.applyingAPIKeyFile(
+            impl.settingsFields(context: context),
+            provider: provider,
+            config: self.settings.providerConfig(for: provider))
             .filter { $0.isVisible?() ?? true }
     }
 

@@ -2,6 +2,10 @@
 
 ## 0.85.1 — Unreleased
 
+### Added
+
+- Config: read a provider API key from a file with the new `apiKeyFile` field or `codexbar config set-api-key --file <path>`, so keys managed by secrets tools stay out of `config.json` and the process environment. The file is read on every refresh, an unreadable file is reported instead of falling back to cookies, and Settings shows the configured path.
+
 ## 0.85.0 — 2026-11-21
 
 ### Highlights

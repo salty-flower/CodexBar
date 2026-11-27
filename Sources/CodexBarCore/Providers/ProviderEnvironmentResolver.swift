@@ -13,6 +13,8 @@ public enum ProviderEnvironmentResolver {
             config: config)
         guard let selectedAccount else { return environment }
 
+        // A selected token account supplies its own credential, so the provider-level key file is not consulted.
+        environment.removeValue(forKey: ProviderAPIKeyFile.failureEnvironmentKey)
         TokenAccountSupportCatalog.scrubEnvironmentForSelectedAccount(
             &environment,
             provider: provider,

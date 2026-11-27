@@ -2567,6 +2567,7 @@
 "Local Codex details; excluded from combined totals." = "本地 Codex 详情；不计入合并总计。";
 
 "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY." = "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY.";
+"Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it." = "每次刷新时从此文件读取。要更改，请编辑 CodexBar 配置文件中的 apiKeyFile。";
 /* OpenAI organization rate limits and live usage */
 "%@ tokens · %@ requests" = "%@ token · %@ 请求";
 "15m" = "15分钟";

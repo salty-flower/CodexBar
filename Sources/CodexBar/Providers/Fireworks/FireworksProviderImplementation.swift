@@ -41,7 +41,7 @@ struct FireworksProviderImplementation: ProviderImplementation {
                 placeholder: "fw_...",
                 binding: context.binding(\.fireworksAPIToken),
                 actions: [],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "fireworks-account-slug",
                 title: "Account slug",

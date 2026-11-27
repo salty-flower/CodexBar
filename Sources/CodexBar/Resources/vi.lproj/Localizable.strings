@@ -2575,6 +2575,7 @@
 "Local Codex details; excluded from combined totals." = "Chi tiết Codex cục bộ; không được tính vào tổng kết hợp.";
 
 "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY." = "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY.";
+"Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it." = "Được đọc từ tệp này mỗi lần làm mới. Sửa apiKeyFile trong tệp cấu hình CodexBar để thay đổi.";
 /* OpenAI organization rate limits and live usage */
 "%@ tokens · %@ requests" = "%@ token · %@ yêu cầu";
 "15m" = "15 phút";

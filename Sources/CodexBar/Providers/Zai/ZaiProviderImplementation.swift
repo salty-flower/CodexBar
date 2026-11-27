@@ -69,7 +69,7 @@ struct ZaiProviderImplementation: ProviderImplementation {
                             ? URL(string: "https://bigmodel.cn/usercenter/proj-mgmt/apikeys")
                             : URL(string: "https://z.ai/manage-apikey/apikey")),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
         ]
     }
 }

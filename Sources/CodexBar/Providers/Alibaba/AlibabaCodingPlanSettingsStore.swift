@@ -48,7 +48,7 @@ extension SettingsStore {
     {
         guard self.userDefaults.bool(forKey: Self.alibabaAutoEnableAppliedKey) == false else { return }
 
-        let hasConfigToken = self.configSnapshot.providerConfig(for: .alibaba)?.sanitizedAPIKey != nil
+        let hasConfigToken = self.configSnapshot.providerConfig(for: .alibaba)?.hasConfiguredAPIKey == true
         let shouldUseEnvironmentToken = !Self.isRunningTests || self.userDefaults === UserDefaults.standard
         let hasEnvironmentToken = shouldUseEnvironmentToken &&
             AlibabaCodingPlanSettingsReader.apiToken(environment: environment) != nil

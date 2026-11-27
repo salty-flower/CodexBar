@@ -318,7 +318,7 @@ extension CodexBarCLI {
           codexbar config disable --provider <name> [--format text|json] [--json] [--json-only] [--pretty]
           codexbar config set-source --provider <name> --source auto|web|cli|oauth|api
                                    [--format text|json] [--json] [--json-only] [--pretty]
-          codexbar config set-api-key --provider <name> (--api-key <key>|--stdin)
+          codexbar config set-api-key --provider <name> (--api-key <key>|--stdin|--file <path>)
                                     [--label <label>] [--usage-scope team]
                                     [--organization-id <org>] [--workspace-id <project>]
                                     [--no-enable]
@@ -340,9 +340,11 @@ extension CodexBarCLI {
           set-api-key stores a provider API key in the resolved config file and enables that provider by default.
           For z.ai team usage, add --usage-scope team with BigModel organization and project IDs; this stores
           the key as a token account instead of a provider-level personal key.
+          --file stores only an absolute path as apiKeyFile; the key is read from that file on every fetch.
           set-cookie stores a manual Cookie header and sets the provider's cookie source to manual, like pasting
           a cookie in Settings; it enables that provider by default and rejects providers that do not read one.
-          clear-credential removes the stored API key and manual cookie; pass --api-key or --cookie to clear only one.
+          clear-credential removes the stored API key or key file path and manual cookie; pass --api-key or --cookie
+          to clear only one.
           Enablement, data and cookie sources, and token accounts are unchanged.
 
         Examples:
@@ -353,6 +355,7 @@ extension CodexBarCLI {
           codexbar config disable --provider cursor
           codexbar config set-source --provider claude --source cli
           printf '%s' "$ELEVENLABS_API_KEY" | codexbar config set-api-key --provider elevenlabs --stdin
+          codexbar config set-api-key --provider commandcode --file /run/secrets/command-code-api-key
           printf '%s' "$Z_AI_API_KEY" | codexbar config set-api-key --provider zai --stdin \\
             --label Team --usage-scope team --organization-id org_... --workspace-id proj_...
           pbpaste | codexbar config set-cookie --provider claude --stdin
@@ -549,7 +552,7 @@ extension CodexBarCLI {
           codexbar config enable --provider <name>
           codexbar config disable --provider <name>
           codexbar config set-source --provider <name> --source auto|web|cli|oauth|api
-          codexbar config set-api-key --provider <name> (--api-key <key>|--stdin)
+          codexbar config set-api-key --provider <name> (--api-key <key>|--stdin|--file <path>)
           codexbar config set-api-key --provider zai --stdin --usage-scope team
                                    --organization-id <org> --workspace-id <project>
           codexbar config set-cookie --provider <name> (--cookie <header>|--stdin)

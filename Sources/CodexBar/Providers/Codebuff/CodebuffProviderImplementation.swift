@@ -26,7 +26,7 @@ struct CodebuffProviderImplementation: ProviderImplementation {
                         title: "Open Codebuff Dashboard",
                         url: URL(string: "https://www.codebuff.com/usage")),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
         ]
     }
 }

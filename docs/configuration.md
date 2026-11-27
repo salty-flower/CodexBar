@@ -162,6 +162,8 @@ All provider fields are optional unless noted.
   - `auto` uses [provider-specific fallback order](providers.md#fetch-strategies-current).
   - `api` uses the provider's API-backed mode; only some providers consume the `apiKey` field.
 - `apiKey`: raw API token for providers that support config-backed direct API usage.
+- `apiKeyFile`: path to a file whose contents are the provider's API key, for keys managed by a secrets tool
+  (for example a `0400` file under `/run/secrets/`). See [API key files](#api-key-files).
 - `enterpriseHost`: provider-specific API host/base URL override. Used by Azure OpenAI, Copilot, LLM Proxy, LiteLLM,
   ClawRouter, sub2api, and Wayfinder.
 - `cookieSource`: cookie selection policy.
@@ -185,6 +187,39 @@ All provider fields are optional unless noted.
   `tcr list --json`), the card label and the `<source>:<slot>` identity. Machine-local like the executable path.
 - `claudeSwapShowSingleAccount`: prefer a claude-swap card when exactly one account is available. Defaults to
   `false`; multiple claude-swap accounts retain their existing precedence.
+
+## API key files
+
+`apiKeyFile` is the file-based form of `apiKey`. The key stays in its own file; `config.json` holds only the path, and
+the key is not copied into the process environment.
+
+```json
+{
+  "version": 1,
+  "providers": [
+    { "id": "commandcode", "apiKeyFile": "/run/secrets/command-code-api-key" },
+    { "id": "opencodego", "apiKeyFile": "~/.config/secrets/opencode-api-key" }
+  ]
+}
+```
+
+- The path must be absolute or start with `~/`. Relative paths are a `codexbar config validate` error.
+- The file is read on every refresh, so a rotated secret is used by the next fetch without restarting CodexBar.
+  Surrounding whitespace and newlines are trimmed. Files larger than 64 KiB are rejected.
+- `apiKeyFile` takes the place of `apiKey`: it overrides the provider's environment variable exactly where an inline
+  `apiKey` would. Setting both `apiKey` and `apiKeyFile` is a validation error, and fetches report the conflict instead
+  of choosing one.
+- If the file is missing, unreadable, or empty, Auto and API sources fail with `<Provider> API key file <path> is not
+  usable: …` instead of falling back to browser cookies or local data. Explicit Web, CLI, and OAuth sources ignore the
+  key file. A selected token account supplies its own credential and does not read the file.
+- Errors, logs, `config dump`, and `diagnose` name the path but never include the key. `diagnose` lists the
+  `apiKeyFile` auth mode.
+- Settings shows the configured path in place of the API key field; edit `apiKeyFile` in the config file to change it.
+- iCloud sync never transfers the path. A Mac that uses `apiKeyFile` neither uploads an inline key for that provider nor
+  accepts one synced from another Mac.
+- Providers that build their credentials differently (currently Moonshot and Doubao) ignore `apiKeyFile`, and
+  `config validate` warns when it is set for them. `codexbar config providers --json` reports
+  `supportsConfigAPIKeyFile` per provider.
 
 ## Manual cookies
 Use manual cookies when automatic browser import is unavailable, disabled, or too noisy for your setup.
@@ -237,6 +272,7 @@ codexbar config providers
 codexbar config enable --provider grok
 codexbar config disable --provider cursor
 printf '%s' "$ELEVENLABS_API_KEY" | codexbar config set-api-key --provider elevenlabs --stdin
+codexbar config set-api-key --provider commandcode --file /run/secrets/command-code-api-key
 ```
 
 Use the same `set-api-key --provider <id> --stdin` command with these provider/key pairs:

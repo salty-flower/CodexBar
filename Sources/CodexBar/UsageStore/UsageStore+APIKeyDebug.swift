@@ -22,7 +22,7 @@ extension UsageStore {
         return APIKeyDebugContext(
             label: label,
             resolution: adapter.resolveToken(environment: environment),
-            configToken: config?.sanitizedAPIKey,
+            configToken: config?.sanitizedAPIKey ?? config?.sanitizedAPIKeyFile,
             hasEnvToken: adapter.resolveToken(environment: processEnvironment) != nil,
             hasTokenAccount: false)
     }

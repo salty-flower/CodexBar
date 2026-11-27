@@ -2579,6 +2579,7 @@
 
 "Auto uses the active saved session, otherwise an API key or browser cookies." = "Auto uses the active saved session, otherwise an API key or browser cookies.";
 "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY." = "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY.";
+"Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it." = "Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it.";
 /* OpenAI Live Usage */
 "%@ tokens · %@ requests" = "%@ tokens · %@ requests";
 "15m" = "15m";

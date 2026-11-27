@@ -7,6 +7,7 @@ extension ProviderConfig {
         case source
         case extrasEnabled
         case apiKey
+        case apiKeyFile
         case secretKey
         case cookieHeader
         case cookieSource
@@ -29,6 +30,7 @@ extension ProviderConfig {
         self.source = try container.decodeIfPresent(ProviderSourceMode.self, forKey: .init(CodingKeys.source.rawValue))
         self.extrasEnabled = try container.decodeIfPresent(Bool.self, forKey: .init(CodingKeys.extrasEnabled.rawValue))
         self.apiKey = try container.decodeIfPresent(String.self, forKey: .init(CodingKeys.apiKey.rawValue))
+        self.apiKeyFile = try container.decodeIfPresent(String.self, forKey: .init(CodingKeys.apiKeyFile.rawValue))
         self.secretKey = try container.decodeIfPresent(String.self, forKey: .init(CodingKeys.secretKey.rawValue))
         self.cookieHeader = try container.decodeIfPresent(String.self, forKey: .init(CodingKeys.cookieHeader.rawValue))
         self.cookieSource = try container.decodeIfPresent(
@@ -73,6 +75,7 @@ extension ProviderConfig {
         try container.encodeIfPresent(self.source, forKey: .init(CodingKeys.source.rawValue))
         try container.encodeIfPresent(self.extrasEnabled, forKey: .init(CodingKeys.extrasEnabled.rawValue))
         try container.encodeIfPresent(self.apiKey, forKey: .init(CodingKeys.apiKey.rawValue))
+        try container.encodeIfPresent(self.apiKeyFile, forKey: .init(CodingKeys.apiKeyFile.rawValue))
         try container.encodeIfPresent(self.secretKey, forKey: .init(CodingKeys.secretKey.rawValue))
         try container.encodeIfPresent(self.cookieHeader, forKey: .init(CodingKeys.cookieHeader.rawValue))
         try container.encodeIfPresent(self.cookieSource, forKey: .init(CodingKeys.cookieSource.rawValue))

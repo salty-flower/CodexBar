@@ -181,7 +181,7 @@ struct OpenAIAPIProviderImplementation: ProviderImplementation {
                         title: "Open billing",
                         url: URL(string: "https://platform.openai.com/settings/organization/billing/overview")),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "openai-project-id",
                 title: "Project ID",

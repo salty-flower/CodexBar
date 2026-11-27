@@ -118,7 +118,7 @@ struct OllamaProviderImplementation: ProviderImplementation {
                         title: "Open Ollama API Keys",
                         url: URL(string: "https://ollama.com/settings/keys")),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "ollama-cookie",
                 title: "",

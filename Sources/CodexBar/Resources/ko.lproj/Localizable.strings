@@ -2542,6 +2542,7 @@
 "Local Codex details; excluded from combined totals." = "로컬 Codex 세부 정보, 합산 총계에서 제외됩니다.";
 
 "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY." = "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY.";
+"Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it." = "새로 고칠 때마다 이 파일에서 읽습니다. 변경하려면 CodexBar 설정 파일의 apiKeyFile을 편집하세요.";
 /* OpenAI organization rate limits and live usage */
 "%@ tokens · %@ requests" = "토큰 %@ · 요청 %@";
 "15m" = "15분";

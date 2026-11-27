@@ -300,6 +300,8 @@ public struct ProviderConfig: Codable, Sendable, Identifiable {
     public var source: ProviderSourceMode?
     public var extrasEnabled: Bool?
     public var apiKey: String?
+    /// Absolute path (or `~/` path) to a file holding the API key; read at use time, never inlined into `apiKey`.
+    public var apiKeyFile: String?
     public var secretKey: String?
     public var cookieHeader: String?
     public var cookieSource: ProviderCookieSource?
@@ -324,6 +326,7 @@ public struct ProviderConfig: Codable, Sendable, Identifiable {
         source: ProviderSourceMode? = nil,
         extrasEnabled: Bool? = nil,
         apiKey: String? = nil,
+        apiKeyFile: String? = nil,
         secretKey: String? = nil,
         cookieHeader: String? = nil,
         cookieSource: ProviderCookieSource? = nil,
@@ -343,6 +346,7 @@ public struct ProviderConfig: Codable, Sendable, Identifiable {
         self.source = source
         self.extrasEnabled = extrasEnabled
         self.apiKey = apiKey
+        self.apiKeyFile = apiKeyFile
         self.secretKey = secretKey
         self.cookieHeader = cookieHeader
         self.cookieSource = cookieSource
@@ -361,6 +365,10 @@ public struct ProviderConfig: Codable, Sendable, Identifiable {
 
     public var sanitizedAPIKey: String? {
         SettingsValue.cleaned(self.apiKey)
+    }
+
+    public var sanitizedAPIKeyFile: String? {
+        SettingsValue.cleaned(self.apiKeyFile)
     }
 
     public var sanitizedSecretKey: String? {

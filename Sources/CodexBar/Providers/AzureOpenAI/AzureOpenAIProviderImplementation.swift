@@ -63,7 +63,7 @@ struct AzureOpenAIProviderImplementation: ProviderImplementation {
                 placeholder: "Azure OpenAI key",
                 binding: context.binding(\.azureOpenAIAPIKey),
                 actions: [],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "azure-openai-endpoint",
                 title: "Endpoint",

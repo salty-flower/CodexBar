@@ -89,7 +89,7 @@ struct OpenCodeGoProviderImplementation: ProviderImplementation {
                 placeholder: "OpenCode API key",
                 binding: context.providerConfigBinding(.apiKey),
                 actions: [],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "opencodego-workspace-id",
                 title: "Workspace ID",

@@ -102,7 +102,7 @@ struct MiniMaxProviderImplementation: ProviderImplementation {
                         title: "Open Token Plan",
                         url: context.settings.minimaxAPIRegion.codingPlanURL),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "minimax-cookie",
                 title: "Cookie header",

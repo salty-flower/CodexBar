@@ -26,7 +26,7 @@ struct WarpProviderImplementation: ProviderImplementation {
                         title: "Open Warp API Key Guide",
                         url: URL(string: "https://docs.warp.dev/reference/cli/api-keys")),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
         ]
     }
 }

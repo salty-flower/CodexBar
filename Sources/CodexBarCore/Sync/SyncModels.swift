@@ -117,7 +117,8 @@ public struct ProviderIntentPayload: Codable, Sendable {
         result.deepseekProfileID = self.deepseekProfileID
         result.deepseekProfileScope = self.deepseekProfileScope
 
-        if let value = secretFields[ProviderIntentSecretField.apiKey.rawValue] {
+        // A key file is a machine-local credential source; a synced inline key would conflict with it.
+        if local.sanitizedAPIKeyFile == nil, let value = secretFields[ProviderIntentSecretField.apiKey.rawValue] {
             result.apiKey = value.isEmpty ? nil : value
         }
         if let value = secretFields[ProviderIntentSecretField.secretKey.rawValue] {
@@ -160,7 +161,10 @@ public struct ProviderIntentPayload: Codable, Sendable {
                 fields[field.rawValue] = ""
             }
         }
-        set(.apiKey, value: config.apiKey)
+        // A Mac reading its key from apiKeyFile neither publishes nor clears other Macs' inline keys.
+        if config.sanitizedAPIKeyFile == nil {
+            set(.apiKey, value: config.apiKey)
+        }
         set(.secretKey, value: config.secretKey)
         set(.cookieHeader, value: config.cookieHeader)
         let accounts = try config.tokenAccounts.map(CanonicalSyncJSON.string)

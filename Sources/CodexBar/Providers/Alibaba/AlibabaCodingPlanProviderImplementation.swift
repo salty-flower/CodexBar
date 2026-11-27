@@ -74,7 +74,7 @@ struct AlibabaCodingPlanProviderImplementation: ProviderImplementation {
                         title: "Open Coding Plan",
                         url: context.settings.alibabaCodingPlanAPIRegion.dashboardURL),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "alibaba-coding-plan-cookie",
                 title: "Cookie header",

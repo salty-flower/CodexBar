@@ -81,7 +81,7 @@ struct PluginAPIKeyProviderImplementation: ProviderImplementation {
             placeholder: field.placeholder,
             binding: context.providerConfigBinding(.apiKey),
             actions: field.action.map { [.openURL(id: $0.id, title: $0.title, url: URL(string: $0.url))] } ?? [],
-            isVisible: nil)]
+            isVisible: nil).editingProviderAPIKey()]
         if let workspace = self.spec.workspaceField {
             fields.append(self.textField(workspace.field, binding: context.providerConfigBinding(.workspace)))
         }

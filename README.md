@@ -88,6 +88,7 @@ printf '%s' "$ELEVENLABS_API_KEY" | codexbar config set-api-key --provider eleve
 ```
 
 `set-api-key` trims the piped value, stores it with restrictive config-file permissions, and enables the provider by default. Use `--no-enable` to only save the key, or `--api-key <key>` for one-off local scripts where shell history is not a concern.
+To keep a key managed by a secrets tool out of the config file, store its path instead with `--file /run/secrets/<name>` (config field `apiKeyFile`); CodexBar reads the file on every refresh.
 See [CLI configuration](docs/cli-configuration.md) for the full flow.
 
 ## Providers

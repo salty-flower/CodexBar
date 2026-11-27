@@ -310,7 +310,7 @@ struct ClaudeProviderImplementation: ProviderImplementation {
                 placeholder: "sk-ant-admin...",
                 binding: context.binding(\.claudeAdminAPIKey),
                 actions: [],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
         ]
     }
 

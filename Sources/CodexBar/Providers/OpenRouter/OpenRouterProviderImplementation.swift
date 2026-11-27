@@ -42,7 +42,7 @@ struct OpenRouterProviderImplementation: ProviderImplementation {
                 placeholder: "sk-or-v1-...",
                 binding: context.providerConfigBinding(.apiKey),
                 actions: [],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "openrouter-api-url",
                 title: "API URL",

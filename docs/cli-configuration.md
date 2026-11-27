@@ -124,6 +124,16 @@ printf '%s' "$Z_AI_API_KEY" | codexbar config set-api-key --provider zai --stdin
 
 Use single-line BigModel organization/project IDs; see [z.ai](zai.md).
 
+To keep the key in a file managed by a secrets tool, store only its path:
+
+```bash
+codexbar config set-api-key --provider opencodego --file /run/secrets/opencode-api-key
+```
+
+`--file` writes `apiKeyFile` and removes any inline `apiKey`; setting an inline key later removes `apiKeyFile`. The path
+must be absolute or start with `~/`. The file is not read into the config; when it is not readable yet, the command still
+saves the path and prints a warning. JSON output includes `apiKeyFile`. See [API key files](configuration.md#api-key-files).
+
 Only providers that consume config-backed API keys accept this command. Admin API providers may require a key with
 organization/usage permissions, not a normal inference key. The `xai` provider reads xAI developer-platform billing
 with a Management key plus a team ID (set `workspaceID` in the provider entry, `XAI_TEAM_ID`, or the app settings
@@ -157,11 +167,12 @@ codexbar config clear-credential --provider claude --cookie
 codexbar config clear-credential --provider openrouter --api-key
 ```
 
-Without flags both `apiKey` and `cookieHeader` are removed; `--api-key` or `--cookie` limits it to one. Provider
+Without flags `apiKey`, `apiKeyFile`, and `cookieHeader` are removed; `--api-key` limits it to the API key or key file
+path, and `--cookie` to the manual cookie. The key file itself is not deleted. Provider
 enablement, `source`, `cookieSource`, token accounts, and other fields are unchanged. Manual cookie mode stays
 selected after its header is cleared. To request browser discovery, choose Automatic explicitly in Settings.
 Saved accounts and environment credentials are not removed.
-JSON output lists the removed fields in `cleared` (`apiKey`, `cookieHeader`); when nothing was stored, `cleared`
+JSON output lists the removed fields in `cleared` (`apiKey`, `apiKeyFile`, `cookieHeader`); when nothing was stored, `cleared`
 is empty and the config file is not written.
 
 ## Isolated config files

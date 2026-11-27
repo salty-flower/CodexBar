@@ -64,7 +64,7 @@ struct MiMoProviderImplementation: ProviderImplementation {
                     id: "mimo-open-token-plan",
                     title: "Open Token Plan",
                     url: URL(string: "https://mimo.mi.com/docs/en-US/api/asset/credits-get"))],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "mimo-cookie",
                 title: "",

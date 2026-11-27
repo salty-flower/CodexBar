@@ -197,6 +197,7 @@ public enum CodexBarConfigValidator {
         }
 
         self.validateSecretKey(entry, issues: &issues)
+        self.validateAPIKeyFile(entry, provider: provider, issues: &issues)
 
         issues.append(contentsOf: descriptor.credentials?.validateConfig(entry) ?? [])
 
@@ -255,6 +256,40 @@ public enum CodexBarConfigValidator {
             message: "secretKey is set but only bedrock and doubao use secretKey."))
     }
 
+    private static func validateAPIKeyFile(
+        _ entry: ProviderConfig,
+        provider: UsageProvider,
+        issues: inout [CodexBarConfigIssue])
+    {
+        guard let path = entry.sanitizedAPIKeyFile else { return }
+        func issue(_ severity: CodexBarConfigIssueSeverity, _ code: String, _ message: String) {
+            issues.append(CodexBarConfigIssue(
+                severity: severity,
+                provider: provider,
+                field: "apiKeyFile",
+                code: code,
+                message: message))
+        }
+        guard ProviderDescriptorRegistry.descriptor(for: provider).credentials?.supportsAPIKeyFile == true else {
+            issue(.warning, "api_key_file_unsupported", "apiKeyFile is set but \(provider.rawValue) does not read it.")
+            return
+        }
+        if entry.sanitizedAPIKey != nil {
+            issue(.error, "api_key_file_conflict", "apiKey and apiKeyFile are both set; keep only one.")
+        }
+        guard ProviderAPIKeyFile.absolutePath(path) != nil else {
+            issue(.error, "api_key_file_relative", "apiKeyFile \(path) must be an absolute path or start with ~/.")
+            return
+        }
+        // The file is read again on every fetch; this only reports its current state.
+        if case let .failure(failure) = ProviderAPIKeyFile.read(path: path) {
+            issue(
+                .warning,
+                "api_key_file_unreadable",
+                "apiKeyFile \(path) is not usable: \(failure.reason.explanation).")
+        }
+    }
+
     private static func providerSupportsWorkspaceID(_ provider: UsageProvider) -> Bool {
         ProviderDescriptorRegistry.descriptor(for: provider).config.workspaceIDValidationOrder != nil
     }
@@ -287,6 +322,9 @@ public enum CodexBarConfigValidator {
 
     private static func hasConfiguredAPICredential(_ entry: ProviderConfig) -> Bool {
         if let apiKey = entry.apiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !apiKey.isEmpty {
+            return true
+        }
+        if entry.sanitizedAPIKeyFile != nil {
             return true
         }
         return entry.tokenAccounts?.accounts.contains(where: { account in

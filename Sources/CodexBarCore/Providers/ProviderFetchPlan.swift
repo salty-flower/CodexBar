@@ -394,6 +394,17 @@ public struct ProviderFetchPipeline: Sendable {
     }
 
     public func fetch(context: ProviderFetchContext, provider: UsageProvider) async -> ProviderFetchOutcome {
+        // An unusable apiKeyFile is reported as itself instead of falling through to cookies or local sources.
+        // Explicit web/CLI/OAuth sources do not use the provider API key and keep their own behavior.
+        if context.sourceMode == .auto || context.sourceMode == .api,
+           let failure = ProviderAPIKeyFile.failure(in: context.env)
+        {
+            (self.logger ?? CodexBarLog.logger(LogCategories.provider(provider))).debug(
+                "Provider API key file unusable",
+                metadata: ["provider": provider.rawValue, "reason": failure.reason.rawValue])
+            let error = ProviderAPIKeyFile.fetchError(failure, provider: provider)
+            return ProviderFetchOutcome(result: .failure(error), attempts: [])
+        }
         let strategies = await self.resolveStrategies(context)
         var attempts: [ProviderFetchAttempt] = []
         attempts.reserveCapacity(strategies.count)

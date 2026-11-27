@@ -72,7 +72,7 @@ struct CommandCodeProviderImplementation: ProviderImplementation {
                 placeholder: "API key",
                 binding: context.binding(\.commandcodeAPIKey),
                 actions: [],
-                isVisible: { context.settings.commandcodeUsageDataSource != .web }),
+                isVisible: { context.settings.commandcodeUsageDataSource != .web }).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "commandcode-cookie",
                 title: "",

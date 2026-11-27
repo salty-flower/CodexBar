@@ -166,10 +166,12 @@ extension CodexBarCLI {
                 kind: .args)
         }
 
-        let apiKey: String
+        let input: ConfigAPIKeyInput
         do {
-            apiKey = try Self.resolveConfigAPIKeyInput(
+            input = try Self.resolveConfigAPIKeyInput(
+                provider: provider,
                 apiKey: values.options["apiKey"]?.last,
+                filePath: values.options["file"]?.last,
                 readFromStdin: values.flags.contains("stdin"))
         } catch {
             Self.exit(code: .failure, message: error.localizedDescription, output: output, kind: .args)
@@ -189,12 +191,28 @@ extension CodexBarCLI {
         } catch {
             Self.exit(code: .failure, message: error.localizedDescription, output: output, kind: .args)
         }
-        config = Self.configSettingAPIKey(
-            config,
-            provider: provider,
-            apiKey: apiKey,
-            enableProvider: enableProvider,
-            accountOptions: accountOptions)
+        switch input {
+        case let .inline(apiKey):
+            config = Self.configSettingAPIKey(
+                config,
+                provider: provider,
+                apiKey: apiKey,
+                enableProvider: enableProvider,
+                accountOptions: accountOptions)
+        case let .file(path):
+            guard accountOptions == nil else {
+                Self.exit(
+                    code: .failure,
+                    message: "--file cannot be combined with token-account options.",
+                    output: output,
+                    kind: .args)
+            }
+            config = Self.configSettingAPIKeyFile(
+                config,
+                provider: provider,
+                path: path,
+                enableProvider: enableProvider)
+        }
 
         do {
             try store.save(config)
@@ -202,22 +220,59 @@ extension CodexBarCLI {
             Self.exit(code: .failure, message: error.localizedDescription, output: output, kind: .config)
         }
 
+        let apiKeyFile: String? = if case let .file(path) = input {
+            path
+        } else { nil }
         let result = ConfigSetAPIKeyResult(
             provider: provider.rawValue,
             enabled: config.providerConfig(for: provider.instanceID)?.enabled ?? false,
+            apiKeyFile: apiKeyFile,
             configPath: store.fileURL.path)
+
+        // The path is kept even when the secret is not mounted yet; every fetch reads the file again.
+        if let apiKeyFile, case let .failure(failure) = ProviderAPIKeyFile.read(path: apiKeyFile) {
+            Self.writeStderr("Warning: API key file \(apiKeyFile) is not usable yet: \(failure.reason.explanation).\n")
+        }
 
         switch output.format {
         case .text:
             let name = ProviderDescriptorRegistry.descriptor(for: provider).metadata.displayName
             let suffix = result.enabled ? " and enabled" : ""
-            let action = accountOptions == nil ? "stored API key" : "stored team token account"
+            let action = if let apiKeyFile {
+                "stored API key file path \(apiKeyFile)"
+            } else {
+                accountOptions == nil ? "stored API key" : "stored team token account"
+            }
             print("Config: \(action) for \(name)\(suffix)")
         case .json:
             Self.printJSON(result, pretty: output.pretty)
         }
 
         Self.exit(code: .success, output: output, kind: .config)
+    }
+
+    static func resolveConfigAPIKeyInput(
+        provider: UsageProvider,
+        apiKey: String?,
+        filePath: String?,
+        readFromStdin: Bool) throws -> ConfigAPIKeyInput
+    {
+        guard let filePath else {
+            return try .inline(self.resolveConfigAPIKeyInput(apiKey: apiKey, readFromStdin: readFromStdin))
+        }
+        if apiKey != nil || readFromStdin {
+            throw CLIArgumentError("Use only one of --api-key, --stdin, or --file.")
+        }
+        guard ProviderDescriptorRegistry.descriptor(for: provider).credentials?.supportsAPIKeyFile == true else {
+            throw CLIArgumentError("\(provider.rawValue) does not support API key files. Use --api-key or --stdin.")
+        }
+        guard let path = SettingsValue.cleaned(filePath), !path.contains(where: \.isNewline) else {
+            throw CLIArgumentError("Missing API key file path. Pass --file <absolute path>.")
+        }
+        guard ProviderAPIKeyFile.absolutePath(path) != nil else {
+            throw CLIArgumentError("--file must be an absolute path or start with ~/.")
+        }
+        return .file(path)
     }
 
     static func resolveConfigAPIKeyInput(apiKey: String?, readFromStdin: Bool) throws -> String {
@@ -270,10 +325,30 @@ extension CodexBarCLI {
             return updated
         }
         providerConfig.apiKey = apiKey
+        // An inline key replaces the file-based key source; keeping both is a config conflict.
+        providerConfig.apiKeyFile = nil
         // Provider-specific by design: legacy Moonshot config binds a newly set key to its existing/default region.
         if provider == .moonshot {
             providerConfig.apiKeyRegion = providerConfig.sanitizedRegion ?? MoonshotRegion.international.rawValue
         }
+        if enableProvider {
+            providerConfig.enabled = true
+        }
+        updated.setProviderConfig(providerConfig)
+        return updated
+    }
+
+    /// Stores only the path. The key stays in the file and is read again on every fetch.
+    static func configSettingAPIKeyFile(
+        _ config: CodexBarConfig,
+        provider: UsageProvider,
+        path: String,
+        enableProvider: Bool) -> CodexBarConfig
+    {
+        var updated = config.normalized()
+        var providerConfig = updated.providerConfig(for: provider.instanceID) ?? ProviderConfig(id: provider.instanceID)
+        providerConfig.apiKeyFile = path
+        providerConfig.apiKey = nil
         if enableProvider {
             providerConfig.enabled = true
         }
@@ -368,6 +443,11 @@ extension CodexBarCLI {
     }
 }
 
+enum ConfigAPIKeyInput: Equatable {
+    case inline(String)
+    case file(String)
+}
+
 struct ConfigAPIKeyAccountOptions: Equatable {
     let label: String
     let usageScope: ZaiUsageScope
@@ -401,6 +481,9 @@ struct ConfigSetAPIKeyOptions: CommanderParsable {
     @Flag(name: .long("stdin"), help: "Read API key from stdin")
     var stdin: Bool = false
 
+    @Option(name: .long("file"), help: "Absolute path to a file holding the API key (stores the path, not the key)")
+    var file: String?
+
     @Flag(name: .long("no-enable"), help: "Store the key without enabling the provider")
     var noEnable: Bool = false
 
@@ -428,6 +511,7 @@ struct ConfigProviderToggleOptions: CommanderParsable {
 private struct ConfigSetAPIKeyResult: Encodable {
     let provider: String
     let enabled: Bool
+    let apiKeyFile: String?
     let configPath: String
 }
 
@@ -455,6 +539,7 @@ extension ConfigProviderStatusResult {
 struct ConfigProviderAuthenticationResult: Encodable, Equatable {
     let sourceModes: [String]
     let supportsConfigAPIKey: Bool
+    let supportsConfigAPIKeyFile: Bool
     let supportsConfigCookieHeader: Bool
     let environmentVariables: [String]
     let loginCommand: String?
@@ -468,6 +553,7 @@ struct ConfigProviderAuthenticationResult: Encodable, Equatable {
     init(descriptor: ProviderDescriptor) {
         self.sourceModes = descriptor.fetchPlan.sourceModes.map(\.rawValue).sorted()
         self.supportsConfigAPIKey = descriptor.credentials?.supportsAPIKeyOverride ?? false
+        self.supportsConfigAPIKeyFile = descriptor.credentials?.supportsAPIKeyFile ?? false
         self.supportsConfigCookieHeader = descriptor.settingsSection.supportsConfigCookieHeader
         self.environmentVariables = Array(Set(
             descriptor.credentials?.environmentProjections.map(\.key) ?? [])).sorted()

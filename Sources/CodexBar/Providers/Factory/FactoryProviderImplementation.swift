@@ -99,7 +99,7 @@ struct FactoryProviderImplementation: ProviderImplementation {
                         title: "Open API keys",
                         url: URL(string: "https://app.factory.ai/settings/api-keys")),
                 ],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
         ]
     }
 

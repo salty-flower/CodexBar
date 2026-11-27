@@ -24,7 +24,7 @@ struct GitKrakenProviderImplementation: ProviderImplementation {
                     id: "gitkraken-open-account",
                     title: "Open GitKraken Account",
                     url: URL(string: "https://gitkraken.dev/account#ai-usage"))],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "gitkraken-organization",
                 title: "API organization ID",

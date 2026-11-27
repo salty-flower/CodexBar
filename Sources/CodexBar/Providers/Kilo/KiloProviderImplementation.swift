@@ -84,7 +84,7 @@ struct KiloProviderImplementation: ProviderImplementation {
                 placeholder: "kilo_...",
                 binding: context.binding(\.kiloAPIToken),
                 actions: [],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
         ]
     }
 
@@ -143,7 +143,7 @@ struct KiloProviderImplementation: ProviderImplementation {
                 do {
                     resolved = try KiloBearerTokenResolver.resolve(
                         source: settings.kiloUsageDataSource,
-                        apiKey: settings.configSnapshot.providerConfig(for: .kilo)?.sanitizedAPIKey,
+                        apiKey: settings.configSnapshot.providerConfig(for: .kilo)?.resolvedAPIKey,
                         environment: self.environment ?? ProcessInfo.processInfo.environment)
                 } catch let error as LocalizedError {
                     return .init(
@@ -157,7 +157,7 @@ struct KiloProviderImplementation: ProviderImplementation {
                     guard settingsAreCurrent(),
                           let current = try? KiloBearerTokenResolver.resolve(
                               source: settings.kiloUsageDataSource,
-                              apiKey: settings.configSnapshot.providerConfig(for: .kilo)?.sanitizedAPIKey,
+                              apiKey: settings.configSnapshot.providerConfig(for: .kilo)?.resolvedAPIKey,
                               environment: self.environment ?? ProcessInfo.processInfo.environment)
                     else { return false }
                     return settingsAreCurrent() && current == resolved

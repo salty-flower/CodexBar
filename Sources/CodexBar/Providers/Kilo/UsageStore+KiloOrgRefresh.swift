@@ -46,7 +46,7 @@ extension UsageStore {
         do {
             resolved = try KiloBearerTokenResolver.resolve(
                 source: self.settings.kiloUsageDataSource,
-                apiKey: self.settings.configSnapshot.providerConfig(for: .kilo)?.sanitizedAPIKey,
+                apiKey: self.settings.configSnapshot.providerConfig(for: .kilo)?.resolvedAPIKey,
                 environment: env)
         } catch {
             let message = (error as? LocalizedError)?.errorDescription

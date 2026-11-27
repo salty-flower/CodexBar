@@ -2574,6 +2574,7 @@
 "Local Codex details; excluded from combined totals." = "ローカルの Codex 詳細。合計には含まれません。";
 
 "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY." = "Stored in the CodexBar config file. You can also set COMMAND_CODE_API_KEY.";
+"Read from this file on every refresh. Edit apiKeyFile in the CodexBar config file to change it." = "更新のたびにこのファイルから読み込みます。変更するには CodexBar の設定ファイルの apiKeyFile を編集してください。";
 /* OpenAI organization rate limits and live usage */
 "%@ tokens · %@ requests" = "%@ トークン · %@ リクエスト";
 "15m" = "15分";

@@ -31,7 +31,7 @@ struct ClawRouterProviderImplementation: ProviderImplementation {
                 placeholder: "ClawRouter key…",
                 binding: context.providerConfigBinding(.apiKey),
                 actions: [],
-                isVisible: nil),
+                isVisible: nil).editingProviderAPIKey(),
             ProviderSettingsFieldDescriptor(
                 id: "clawrouter-base-url",
                 title: "Base URL",
